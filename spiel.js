@@ -2,7 +2,7 @@
 let S=null, PLAN=null, TOTAL=0;
 const TEMPO={w0:42,exp:1.55,n0:37}; // Grundaufwand je Teil, wächst mit der Feinheit des Baus
 const neuerStand=()=>({v:1,start:Date.now(),last:Date.now(),eff:0,seed:Math.floor(Math.random()*1e9),
-  q:Array.from({length:NF},()=>PH.map(()=>0)),who:Array.from({length:NF},()=>PH.map(()=>[])),
+  q:Array.from({length:NT},()=>PH.map(()=>0)),anb:{},hal:null,who:Array.from({length:NT},()=>PH.map(()=>[])),
   jobs:[],leute:[],mach:{},forsch:[],liste:[],vorrang:"alles",fokus:-1,wahl:{},
   lager:{stahl:60,messing:40,kupfer:40,holz:40,glas:20,stein:40},lief:15*60,liefN:0,zu:12*60,log:[],nr:0,cfg:Object.assign({},STANDARD)});
 function person(){const i=S.nr++,r=rng(S.seed+i*97),frau=r()<.5,v=(frau?VORN_W:VORN_M);let n;
@@ -11,15 +11,24 @@ function person(){const i=S.nr++,r=rng(S.seed+i*97),frau=r()<.5,v=(frau?VORN_W:V
 const beruf=p=>p.fr?(BERUFE[p.b]==="Zimmermann"?"Zimmerin":BERUFE[p.b]+"in"):BERUFE[p.b];
 const lvl=p=>1+Math.floor(Math.sqrt(p.xp/420));
 const lvlRest=p=>{const l=lvl(p);return(p.xp-420*(l-1)**2)/(420*(l*l-(l-1)**2));};
-function planNeu(){PLAN=baueplan(S.wahl);TOTAL=0;for(const f of PLAN)for(const q of f)TOTAL+=q.length;}
+function planNeu(){PLAN=baueplan(S.wahl);TOTAL=0;for(let f=0;f<NF+NS;f++)for(const q of PLAN[f])TOTAL+=q.length;}
+/* Ältere Spielstände auf die aktuelle Zahl der Bauwerke bringen */
+function angleichen(){while(S.q.length<NT)S.q.push(PH.map(()=>0));while(S.who.length<NT)S.who.push(PH.map(()=>[]));S.anb=S.anb||{};if(S.hal===undefined)S.hal=null;S.auto=S.auto||{};}
+const steht=f=>PH.every((_,p)=>komplett(f,p));
+const tueftelt=e=>e.p>=0&&!(M("monta")&&e.t>e.d*.6);
 const inArbeit=(f,p)=>S.jobs.reduce((a,j)=>a+(j.f===f&&j.p===p?1:0),0);
 const fertig=(f,p)=>S.q[f][p]-inArbeit(f,p);
 const anteil=(f,p)=>fertig(f,p)/PLAN[f][p].length;
 const komplett=(f,p)=>S.q[f][p]>=PLAN[f][p].length&&!inArbeit(f,p);
 function begonnen(){let n=0;for(const f of S.q)for(const x of f)n+=x;return n;}
 const gebaut=()=>begonnen()-S.jobs.length;
+const gebautHaupt=()=>{let n=0;for(let f=0;f<NF+NS;f++)for(const x of S.q[f])n+=x;return n-S.jobs.filter(j=>j.f<NF+NS).length;};
 function istGebaut(p){return p.i<S.q[p.f][p.ph]&&!S.jobs.some(j=>j.f===p.f&&j.p===p.ph&&j.i===p.i);}
 function offen(f,p){ if(S.q[f][p]>=PLAN[f][p].length)return false;
+  if(f>=NF){for(let k=0;k<p;k++)if(anteil(f,k)<(k===0?1:.8))return false;
+    if(f===NF)return komplett(4,0);if(istStollen(f))return komplett(f-1,3);
+    return !!S.anb[f]&&anbFrei(f);}
+  if(f===8&&p===3&&!(komplett(NF,3)&&komplett(NF+1,3)))return false;
   if(p===0)return f===0||(komplett(f-1,0)&&anteil(f-1,1)>=.35);
   if(!komplett(f,0))return false;
   if(p===1)return f===0||komplett(f-1,1);
@@ -28,23 +37,30 @@ function offen(f,p){ if(S.q[f][p]>=PLAN[f][p].length)return false;
   if(p===4)return anteil(f,3)>=.4;
   if(p===5)return anteil(f,4)>=.5;
   return anteil(f,2)>=.6;}
+const ANBV={16:[4,1],17:[7,1],18:[9,1]};
+const anbFrei=f=>komplett(ANBV[f][0],ANBV[f][1]);
 const flatKomplett=(f,r)=>{let last=-1;PLAN[f][3].forEach((q,i)=>{if(q.room===r)last=i;});return last>=0&&fertig(f,3)>last;};
-function betten(){let b=8;for(let f=0;f<NF;f++){if(komplett(f,0))b+=2;if(f>3)for(let r=0;r<4;r++)if(flatKomplett(f,r))b+=3;}return b;}
+function betten(){let b=8;for(let f=0;f<NF;f++){if(komplett(f,0))b+=2;if(f>3&&f<8)for(let r=0;r<4;r++)if(flatKomplett(f,r))b+=3;}if(steht(16))b+=6;return b;}
 const M=k=>S.mach[k]||0;
-function truppsMensch(){const frei=Math.max(1,S.leute.length-S.forsch.length);return Math.max(1,Math.min(frei,Math.round(Math.pow(frei,.8))));}
-const maschinen=()=>{const a=[];for(const k of["kran","niet","spinne"])for(let i=1;i<=M(k);i++)a.push(k+i);return a;};
+function truppsMensch(){const frei=Math.max(1,S.leute.length-S.forsch.filter(tueftelt).length);return Math.max(1,Math.min(frei,Math.round(Math.pow(frei,.8))));}
+const maschinen=()=>{const a=[];for(const k of["kran","niet","spinne"])for(let i=1;i<=M(k);i++)a.push(k+i);for(const k in AUTO){const n=(S.auto||{})[k]||0,b=k==="stelz"?0:ERF[k].t.length;for(let i=1;i<=n;i++)a.push(k+(b+i));}return a;};
 const trupps=()=>truppsMensch()+maschinen().length;
-function schnell(ph){let s=1;for(const k in ERF){const e=ERF[k];if(e.ph&&e.ph.includes(ph))s+=(e.f||.15)*M(k);}return s;}
-const transportF=()=>1+.5*M("zug")+.5*M("band")+.15*M("kran");
+function schnell(ph){let s=1;for(const k in ERF){const e=ERF[k];if(e.ph&&e.ph.includes(ph))s+=(e.f||.15)*M(k);}if(ph<2&&komplett(NF,3))s+=.15;if(komplett(NF+1,3))s+=.1;if(komplett(NF+2,3))s+=.1;if(steht(18))s+=.05;return s;}
+const transportF=()=>1+.5*M("zug")+.5*M("band")+.15*M("kran")+(steht(18)?1.5:0);
+/* Montageautomat: Maschinen bauen Maschinen */
+const halMax=()=>3*M("monta");const autoZahl=()=>Object.values(S.auto||{}).reduce((a,b)=>a+b,0);
+const halTempo=()=>komplett(10,3)?2:1;const halDauer=n=>14*H*Math.pow(1.3,n);
+function halStart(){if(S.hal||!M("monta")||autoZahl()>=halMax())return;const n=S.auto,c=Object.keys(AUTO).filter(k=>(n[k]||0)<4);let k=S.halWahl;if(!c.includes(k))k=c.sort((a,b)=>(n[a]||0)-(n[b]||0))[0];S.hal={k,t:0,d:halDauer(autoZahl())};}
+const erfTempo=()=>steht(17)?1.2:1;
 const aufwand=n=>TEMPO.w0*Math.pow(1+n/TEMPO.n0,TEMPO.exp)*(n<12?.5:1);
 function naechstes(){const w=VORRANG[S.vorrang].w,c=[];let sum=0;
-  for(let f=0;f<NF;f++)for(let p=0;p<7;p++)if(offen(f,p)){const t=PLAN[f][p][S.q[f][p]];if(S.lager[t.mat]<1)continue;
-    const g=w[p]*(S.fokus===f?6:1)*(f===0&&p===1?4:1)*(1+.12*(NF-f));sum+=g;c.push([f,p,g]);}
+  for(let f=0;f<NT;f++)for(let p=0;p<7;p++)if(offen(f,p)){const t=PLAN[f][p][S.q[f][p]];if(S.lager[t.mat]<1)continue;
+    const g=w[p]*(S.fokus===f?6:1)*(f===0&&p===1?4:1)*(f<NF?Math.max(.6,1+.12*(8-f)):istStollen(f)?2:1.3);sum+=g;c.push([f,p,g]);}
   let r=Math.random()*sum;for(const x of c)if((r-=x[2])<=0)return x;return c[c.length-1];}
 function fuelle(){
   let guard=60;
   while(guard--){
-    const beM=new Set(),beP=new Set();S.jobs.forEach(j=>{if(j.m)beM.add(j.m);j.c.forEach(i=>beP.add(i));});S.forsch.forEach(e=>beP.add(e.p));
+    const beM=new Set(),beP=new Set();S.jobs.forEach(j=>{if(j.m)beM.add(j.m);j.c.forEach(i=>beP.add(i));});S.forsch.forEach(e=>{if(tueftelt(e))beP.add(e.p);});
     const fm=maschinen().find(m=>!beM.has(m));const hj=S.jobs.filter(j=>!j.m).length;
     const frei=S.leute.filter(p=>!beP.has(p.id));
     if(!fm&&(hj>=truppsMensch()||!frei.length))return;
@@ -58,24 +74,24 @@ const stufe=j=>{const a=(j.d-j.tr)*.28;return j.t<a?["fertigen",j.t/a]:j.t<a+j.t
 const RUF={f:null};const melde=(a,x)=>{if(RUF.f)RUF.f(a,x);};
 function logge(t){S.log.unshift([Date.now(),t]);if(S.log.length>40)S.log.length=40;}
 function kannErf(k){const n=M(k)+S.forsch.filter(e=>e.k===k).length+S.liste.filter(x=>x===k).length;return n<ERF[k].t.length;}
-function starteErf(){const plaetze=1+M("tisch");
+function starteErf(){const plaetze=1+M("tisch")+(komplett(11,3)?1:0);
   while(S.forsch.length<plaetze){let k=S.liste.shift();
     if(!k&&S.cfg.autoErfinden){const c=Object.keys(ERF).filter(x=>M(x)+S.forsch.filter(e=>e.k===x).length<ERF[x].t.length);
       c.sort((a,b)=>ERF[a].t[M(a)]-ERF[b].t[M(b)]);k=c[0];}
     if(!k)return;if(S.forsch.some(e=>e.k===k)){S.liste.push(k);return;}
-    const be=new Set(S.forsch.map(e=>e.p));S.jobs.forEach(j=>j.c.forEach(i=>be.add(i)));
-    const p=S.leute.find(q=>!be.has(q.id));if(!p||S.leute.length<3){if(k)S.liste.unshift(k);return;}
+    const be=new Set(S.forsch.filter(tueftelt).map(e=>e.p));S.jobs.forEach(j=>j.c.forEach(i=>be.add(i)));
+    const p=komplett(11,3)&&!S.forsch.some(e=>e.p<0)?{id:-1}:S.leute.find(q=>!be.has(q.id));if(!p||S.leute.length<3){if(k)S.liste.unshift(k);return;}
     S.forsch.push({k,t:0,d:ERF[k].t[M(k)],p:p.id});}}
 const zuzugDauer=n=>(n<4?25*60:n<5?60*60:n<6?2.5*H:n<7?5*H:n<9?8*H:12*H);
 const LCAP=()=>50+trupps()*6;
 function vor(dt){ // dt = Bauzeit in Sekunden
-  let g=200000;
+  let g=200000,dtH=1e12;
   while(dt>0&&g--){
-    starteErf();fuelle();
-    let n=dt;for(const j of S.jobs)n=Math.min(n,j.d-j.t);for(const e of S.forsch)n=Math.min(n,e.d-e.t);
-    n=Math.min(n,S.lief);const zf=S.cfg.zuzug/100;const platz=S.leute.length<betten();if(platz&&zf>0)n=Math.min(n,S.zu/zf);
+    starteErf();fuelle();halStart();const et=erfTempo(),ht=halTempo();if(S.hal)dtH=(S.hal.d-S.hal.t)/ht;else dtH=1e12;
+    let n=dt;for(const j of S.jobs)n=Math.min(n,j.d-j.t);for(const e of S.forsch)n=Math.min(n,(e.d-e.t)/et);n=Math.min(n,dtH);
+    n=Math.min(n,S.lief);const zf=S.cfg.zuzug/100*(steht(16)?1.25:1);const platz=S.leute.length<betten();if(platz&&zf>0)n=Math.min(n,S.zu/zf);
     n=Math.max(n,.001);dt-=n;S.eff+=n;S.lief-=n;if(platz)S.zu-=n*zf;
-    for(const j of S.jobs)j.t+=n;for(const e of S.forsch)e.t+=n;
+    for(const j of S.jobs)j.t+=n;for(const e of S.forsch)e.t+=n*et;if(S.hal)S.hal.t+=n*ht;if(komplett(NF,3)){const c=LCAP();for(const k of["stahl","messing","kupfer","stein"])S.lager[k]=Math.min(Math.max(c,S.lager[k]),S.lager[k]+n*c/900);}
     const da=S.jobs.filter(j=>j.t>=j.d-.002);
     if(da.length){S.jobs=S.jobs.filter(j=>j.t<j.d-.002);
       for(const j of da){const t=PLAN[j.f][j.p][j.i];S.who[j.f][j.p][j.i]=j.m||j.c[0];
@@ -83,13 +99,14 @@ function vor(dt){ // dt = Bauzeit in Sekunden
         melde("teil",t);
         if(komplett(j.f,j.p)){logge(`${ETAGEN[j.f].n}: ${PH[j.p]} fertig`);melde("phase",[j.f,j.p]);}}}
     for(const e of S.forsch.filter(e=>e.t>=e.d-.002)){S.mach[e.k]=M(e.k)+1;const p=S.leute.find(q=>q.id===e.p);if(p)p.xp+=300;
-      logge(`${ERF[e.k].n}${ERF[e.k].t.length>1?" "+M(e.k):""} gebaut${p?", erdacht von "+p.n:""}`);melde("maschine",e.k);}
+      logge(`${ERF[e.k].n}${ERF[e.k].t.length>1?" "+M(e.k):""} gebaut${p?", erdacht von "+p.n:e.p<0?", erdacht von der Rechenmaschine":""}`);melde("maschine",e.k);}
     S.forsch=S.forsch.filter(e=>e.t<e.d-.002);
+    if(S.hal&&S.hal.t>=S.hal.d-.002){const k=S.hal.k;S.auto[k]=(S.auto[k]||0)+1;S.hal=null;logge(`Der Montageautomat hat einen ${AUTO[k]}en gebaut`.replace("Stelzenläuferen","Stelzenläufer"));melde("auto",k);}
     if(S.lief<=.002){S.lief=20*60;S.liefN++;for(const k in S.lager)S.lager[k]=Math.max(S.lager[k],LCAP());melde("lieferung");}
     if(S.zu<=.002&&S.leute.length<betten()){const p=person();S.zu=zuzugDauer(S.leute.length);logge(`${p.n} (${beruf(p)}) ist eingezogen`);melde("zuzug",p);}
   }}
-function neuesSpiel(){S=neuerStand();planNeu();for(let i=0;i<3;i++)person();S.log=[];logge("Der erste Spatenstich für Chronos");}
+function neuesSpiel(){S=neuerStand();angleichen();planNeu();for(let i=0;i<3;i++)person();S.log=[];logge("Der erste Spatenstich für Chronos");}
 function raumFrei(f,r){const i=PLAN[f][3].findIndex(q=>q.room===r);return S.q[f][3]<=i;}
 const ornFrei=f=>S.q[f][5]===0&&S.q[f][4]===0;
 function waehle(key,val){S.wahl[key]=val;planNeu();}
-if(typeof module!=="undefined")Object.assign(globalThis,{TEMPO,vor,neuesSpiel,gebaut,begonnen,trupps,betten,M,getS:()=>S,getT:()=>TOTAL,RUF,melde,kannErf,komplett});
+if(typeof module!=="undefined")Object.assign(globalThis,{steht,gebautHaupt,autoZahl,TEMPO,vor,neuesSpiel,gebaut,begonnen,trupps,betten,M,getS:()=>S,getT:()=>TOTAL,RUF,melde,kannErf,komplett});

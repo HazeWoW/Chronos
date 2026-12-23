@@ -10,7 +10,7 @@ const STANDARD = {
   sterne: true       // neue Teile nach der Pause funkeln lassen
 };
 /* ===== ENDE HIER ANPASSEN ===== */
-const VERSION = "1.0.1";
+const VERSION = "1.1";
 const PH = ["Gerüst","Mechanik","Rohre","Einrichtung","Verkleidung","Zierrat","Lichter"];
 const ETAGEN = [
   {n:"Kesselhaus", z:"Untergeschoss 3", b:"Hier entsteht der Dampf. Die Maschine treibt später den ganzen Turm an."},
@@ -20,8 +20,21 @@ const ETAGEN = [
   {n:"Wohnetage Morgenrot", z:"1. Stock", b:"Vier Wohnungen."},
   {n:"Wohnetage Mittagsdampf", z:"2. Stock", b:"Vier Wohnungen."},
   {n:"Wohnetage Abendglut", z:"3. Stock", b:"Vier Wohnungen."},
-  {n:"Wohnetage Mitternacht", z:"4. Stock", b:"Vier Wohnungen. Darüber beginnt später der Arbeitsbereich."}
+  {n:"Wohnetage Mitternacht", z:"4. Stock", b:"Vier Wohnungen. Darüber beginnt der Arbeitsbereich."},
+  {n:"Gießerei", z:"5. Stock", b:"Hier wird Metall gegossen. Eingerichtet wird sie erst, wenn Erz- und Kohlestollen fördern."},
+  {n:"Zahnradwerkstatt", z:"6. Stock", b:"Fräsen, Schleifen, Prüfen."},
+  {n:"Maschinenhalle", z:"7. Stock", b:"Maschinen bauen hier Maschinen. Fertig eingerichtet geht das doppelt so schnell."},
+  {n:"Konstruktionsbüro", z:"8. Stock", b:"Mit der Rechenmaschine läuft eine Erfindung mehr, ganz ohne Erfinder."},
+  {n:"Ateliers", z:"9. Stock", b:"Vier kleine Werkstätten. Darüber beginnt später der Freizeitbereich."},
+  {n:"Erzstollen", z:"Links vom Schacht, oben", b:"Liefert Stahl, Messing, Kupfer und Stein. Gerüst und Mechanik werden 15 % schneller."},
+  {n:"Kohlestollen", z:"Links vom Schacht, Mitte", b:"Mehr Dampf für alle: alles 10 % schneller."},
+  {n:"Wasserwerk", z:"Links vom Schacht, unten", b:"Grundwasser für die Kessel: alles 10 % schneller."},
+  {n:"Gewächshaus", z:"Anbau rechts, 1. Stock", b:"Der Schornstein heizt es mit. Neue Leute kommen 25 % schneller, dazu 6 Betten."},
+  {n:"Sternwarte", z:"Anbau rechts, 4. Stock", b:"Mit Blick nach oben fällt mehr ein: Erfindungen gehen 20 % schneller."},
+  {n:"Luftschiffdock", z:"Anbau rechts, 6. Stock", b:"Luftfracht direkt an den Turm: Transport doppelt so schnell, alles 5 % schneller."}
 ];
+const ATELIER={uhrmacher:"Uhrmacher",glas:"Glasbläserei",weber:"Riemenweberei",druck:"Druckerei",labor:"Labor",modell:"Modellbau"};
+const AUTO={niet:"Nietautomat",spinne:"Kletterautomat",stelz:"Stelzenläufer"};
 const WOHNART = {
   familie:"Familienwohnung", erfinder:"Erfinderstube", kapitaen:"Kapitänskajüte",
   biblio:"Bücherzimmer", musik:"Musikzimmer", garten:"Botanikerstube"
@@ -50,8 +63,13 @@ const ERF = {
   hammer:{n:"Dampfhammer", b:"Schmiedet Träger und Platten.", t:[3*H,18*H,45*H], w:"Gerüst und Verkleidung 15 % schneller je Stufe", ph:[0,4]},
   zier:  {n:"Ziselierautomat", b:"Zieht Schnörkel, die keine Hand schafft.", t:[8*H,24*H,50*H], w:"Zierrat und Einrichtung 15 % schneller je Stufe", ph:[3,5]}
 };
+Object.assign(ERF,{
+  monta: {n:"Montageautomat", b:"Eine Maschine, die Maschinen baut. Steht neben der Werkhütte und legt von selbst los.", t:[12*H,40*H,80*H], w:"Baut 3 weitere Automaten je Stufe"},
+  dynamo:{n:"Dynamo", b:"Strom aus Dampf.", t:[26*H,55*H,90*H], w:"Alles 5 % schneller je Stufe", ph:[0,1,2,3,4,5,6], f:.05},
+  presse:{n:"Hydraulikpresse", b:"Drückt Bleche und Bögen in einem Hub.", t:[36*H,70*H], w:"Gerüst, Rohre und Verkleidung 10 % schneller je Stufe", ph:[0,2,4], f:.1}
+});
 const VORN_W = "Ada,Elsbeth,Mathilda,Wilhelmine,Ottilie,Klara,Henriette,Rosalie,Friederike,Thea,Greta,Leopoldine,Auguste,Cosima,Hedwig,Isolde,Josefine,Käthe,Luise,Minna,Nora,Paula,Ricarda,Sibylle,Undine,Valerie,Wanda,Zelda,Amalie,Berta".split(",");
 const VORN_M = "Anton,Balthasar,Konrad,Dietrich,Emil,Ferdinand,Gustav,Hieronymus,Ignaz,Jakob,Kaspar,Leopold,Magnus,Nepomuk,Oskar,Philipp,Quirin,Richard,Severin,Theodor,Ulrich,Viktor,Waldemar,Xaver,Zacharias,Albert,Bruno,Clemens,Edgar,Franz".split(",");
 const NACHN = "Kupferstich,Zahnrad,Dampfmann,Nietenbeck,Federling,Kesselring,Rußig,Kolbenstein,Uhrig,Messinger,Ventil,Schraubenzieher,Funkenflug,Eisenhut,Pendel,Ankerwick,Glockner,Räderich,Schwung,Kurbler,Hebel,Lötzinn,Blechner,Spindler,Triebel,Zeiger,Unruh,Ölmann,Rohrbach,Zapfen,Hammerl,Lampert,Riemer,Kranich,Drahtig,Feinschliff,Stahlhoff,Kohlhaas,Lunker,Windeisen".split(",");
 const BERUFE = "Nieter,Schlosser,Uhrmacher,Rohrleger,Zimmermann,Glaser,Ziseleur,Kesselwärter,Kranführer,Lampenputzer,Feinmechaniker,Steinmetz,Gerüstbauer,Mechaniker".split(",");
-if (typeof module!=="undefined") Object.assign(globalThis,{STANDARD,VERSION,PH,ETAGEN,WOHNART,ORN,METALLE,VORRANG,STOFFE,H,ERF,VORN_W,VORN_M,NACHN,BERUFE});
+if (typeof module!=="undefined") Object.assign(globalThis,{STANDARD,VERSION,PH,ETAGEN,WOHNART,ORN,METALLE,VORRANG,STOFFE,H,ERF,ATELIER,AUTO,VORN_W,VORN_M,NACHN,BERUFE});
