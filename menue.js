@@ -16,7 +16,7 @@ const zahl=n=>n.toLocaleString("de-DE");
 const proz=(a,b)=>b?Math.floor(a/b*1000)/10:0;
 const SCHL="chronos_stand";
 let speicherWarn=false;
-function speichern(){S.last=Date.now();try{localStorage.setItem(SCHL,JSON.stringify(S));}catch(e){if(!speicherWarn){speicherWarn=true;UI.meld("Speichern klappt gerade nicht");}}}
+function speichern(){try{localStorage.setItem(SCHL,JSON.stringify(S));}catch(e){if(!speicherWarn){speicherWarn=true;UI.meld("Speichern klappt gerade nicht");}}}
 function pruefStand(s){return s&&s.v===1&&Array.isArray(s.q)&&s.q.length===NF&&Array.isArray(s.leute)&&Array.isArray(s.jobs);}
 function laden(){try{const s=JSON.parse(localStorage.getItem(SCHL));if(!pruefStand(s))return false;S=s;S.cfg=Object.assign({},STANDARD,S.cfg);planNeu();return true;}catch(e){return false;}}
 const auf=JSON.parse((()=>{try{return localStorage.getItem("chronos_karten")||"{}"}catch(e){return"{}"}})());
