@@ -7,10 +7,13 @@ const STANDARD = {
   autoErfinden: true,// Erfinder suchen sich selbst etwas, wenn die Liste leer ist
   fps: 30,           // Bilder pro Sekunde (30 oder 60)
   blaupause: true,   // geplanten Turm als Linien zeigen
+  schlag: true,      // Stundenschlag der großen Uhr
+  laut: 60,          // Lautstärke der Glocke in Prozent
+  nachtruhe: true,   // kein Ton zwischen 22 und 7 Uhr
   sterne: true       // neue Teile nach der Pause funkeln lassen
 };
 /* ===== ENDE HIER ANPASSEN ===== */
-const VERSION = "1.1";
+const VERSION = "1.2";
 const PH = ["Gerüst","Mechanik","Rohre","Einrichtung","Verkleidung","Zierrat","Lichter"];
 const ETAGEN = [
   {n:"Kesselhaus", z:"Untergeschoss 3", b:"Hier entsteht der Dampf. Die Maschine treibt später den ganzen Turm an."},
@@ -25,7 +28,12 @@ const ETAGEN = [
   {n:"Zahnradwerkstatt", z:"6. Stock", b:"Fräsen, Schleifen, Prüfen."},
   {n:"Maschinenhalle", z:"7. Stock", b:"Maschinen bauen hier Maschinen. Fertig eingerichtet geht das doppelt so schnell."},
   {n:"Konstruktionsbüro", z:"8. Stock", b:"Mit der Rechenmaschine läuft eine Erfindung mehr, ganz ohne Erfinder."},
-  {n:"Ateliers", z:"9. Stock", b:"Vier kleine Werkstätten. Darüber beginnt später der Freizeitbereich."},
+  {n:"Ateliers", z:"9. Stock", b:"Vier kleine Werkstätten. Darüber beginnt der Freizeitbereich."},
+  {n:"Taverne Zum Schwungrad", z:"10. Stock", b:"Zapfhähne, Billard und ein Orchestrion. Ausgeruhte Leute: alles 3 % schneller."},
+  {n:"Badehaus", z:"11. Stock", b:"Heiße Wannen direkt aus dem Kesselhaus. Alles 3 % schneller."},
+  {n:"Theater", z:"12. Stock", b:"Abends spielt ein mechanisches Ensemble. Alles 3 % schneller."},
+  {n:"Wintergarten", z:"13. Stock", b:"Springbrunnen, Palmen und singende Messingvögel. Alles 3 % schneller."},
+  {n:"Uhrenkomplex", z:"Turmspitze", b:"Pendelhalle, Räderwerk, Zifferblätter, Glockenstuhl und Turmhelm. Die Zeiger kommen ganz zuletzt."},
   {n:"Erzstollen", z:"Links vom Schacht, oben", b:"Liefert Stahl, Messing, Kupfer und Stein. Gerüst und Mechanik werden 15 % schneller."},
   {n:"Kohlestollen", z:"Links vom Schacht, Mitte", b:"Mehr Dampf für alle: alles 10 % schneller."},
   {n:"Wasserwerk", z:"Links vom Schacht, unten", b:"Grundwasser für die Kessel: alles 10 % schneller."},
@@ -67,6 +75,10 @@ Object.assign(ERF,{
   monta: {n:"Montageautomat", b:"Eine Maschine, die Maschinen baut. Steht neben der Werkhütte und legt von selbst los.", t:[12*H,40*H,80*H], w:"Baut 3 weitere Automaten je Stufe"},
   dynamo:{n:"Dynamo", b:"Strom aus Dampf.", t:[26*H,55*H,90*H], w:"Alles 5 % schneller je Stufe", ph:[0,1,2,3,4,5,6], f:.05},
   presse:{n:"Hydraulikpresse", b:"Drückt Bleche und Bögen in einem Hub.", t:[36*H,70*H], w:"Gerüst, Rohre und Verkleidung 10 % schneller je Stufe", ph:[0,2,4], f:.1}
+});
+Object.assign(ERF,{
+  feder: {n:"Unruhfeder", b:"Gibt jedem Werkzeug den richtigen Takt.", t:[60*H,90*H,120*H], w:"Mechanik 10 % schneller je Stufe", ph:[1], f:.1},
+  glanz: {n:"Poliermaschine", b:"Bringt Messing in Minuten auf Hochglanz.", t:[70*H,110*H], w:"Verkleidung, Zierrat und Lichter 10 % schneller je Stufe", ph:[4,5,6], f:.1}
 });
 const VORN_W = "Ada,Elsbeth,Mathilda,Wilhelmine,Ottilie,Klara,Henriette,Rosalie,Friederike,Thea,Greta,Leopoldine,Auguste,Cosima,Hedwig,Isolde,Josefine,Käthe,Luise,Minna,Nora,Paula,Ricarda,Sibylle,Undine,Valerie,Wanda,Zelda,Amalie,Berta".split(",");
 const VORN_M = "Anton,Balthasar,Konrad,Dietrich,Emil,Ferdinand,Gustav,Hieronymus,Ignaz,Jakob,Kaspar,Leopold,Magnus,Nepomuk,Oskar,Philipp,Quirin,Richard,Severin,Theodor,Ulrich,Viktor,Waldemar,Xaver,Zacharias,Albert,Bruno,Clemens,Edgar,Franz".split(",");

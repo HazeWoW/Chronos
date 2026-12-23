@@ -1,6 +1,12 @@
 /* ===== CHRONOS – Bauplan: erzeugt jedes Einzelteil des Turms ===== */
-const FH=260, HW=500, NF=13, NS=3, NT=19; // Etagen, Stollen, alles zusammen
+const FH=260, HW=500, NF=18, NS=3, NT=24, UHR=17, ALTF=13, NEU=5; // Etagen, Stollen, alles zusammen
 const XB=[260,520,780,-260,-1040,-1560], XX=[-990,-990,-990,645,620,700];
+const UH={cy:BASE0(17)-690,R:384,top:BASE0(17)-1354,spitze:BASE0(17)-1974};
+function BASE0(f){return(3-f)*FH;}
+const DACH=f=>f===UHR?UH.spitze-40:BASE(f)-FH;
+const EBENEN=[14,274,560,846,1134,1354].map(d=>BASE0(17)-d); // Arbeitsbühnen im Uhrenkomplex
+const STAND=p=>{if(p.f!==UHR)return BASE(p.f)-14;const y=p.y+p.h*.7;let e=EBENEN[0];for(const q of EBENEN)if(y<=q)e=q;return e;};
+const dachB=y=>{const q=Math.max(0,Math.min(1,(UH.top-y)/(UH.top-UH.spitze)));return 468*Math.pow(1-q,1.4);};
 const BASE=f=>f<NF?(3-f)*FH:XB[f-NF];
 const istStollen=f=>f>=NF&&f<NF+NS, istAnbau=f=>f>=NF+NS;
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -13,10 +19,12 @@ const TN={ // Name, Material, Gewicht
  lampe:["Wandlampe","glas",.6],kron:["Kronleuchter","glas",1.1],laterne:["Laterne","glas",.7],roehre:["Glimmröhre","glas",.6],kett:["Lichterkette","glas",.6],
  vent:["Deckenventilator","messing",1],uhr:["Wanduhr","messing",.8],
  stolw:["Stollenwand","stein",1.3],stempel:["Grubenstempel","holz",1],gleis:["Grubengleis","stahl",.8],portal:["Stollenportal","messing",1.6],trag:["Tragarm","stahl",1.8],mast:["Ankermast","stahl",2],glasw:["Glaswand","glas",1.1],glasd:["Glaskuppel","glas",1.8],
- huelle:["Luftschiffhülle","holz",3],gondel:["Luftschiffgondel","holz",2.2],leitw:["Leitwerk","stahl",1.6],prop:["Luftschraube","messing",1.6],kuppel:["Drehkuppel","kupfer",3.2],teleskop:["Großes Teleskop","messing",3]};
+ huelle:["Luftschiffhülle","holz",3],gondel:["Luftschiffgondel","holz",2.2],leitw:["Leitwerk","stahl",1.6],prop:["Luftschraube","messing",1.6],kuppel:["Drehkuppel","kupfer",3.2],teleskop:["Großes Teleskop","messing",3],
+ galerie:["Wartungsgalerie","stahl",1.2],uhrw:["Werkplatine","messing",1.6],saeul:["Glockenstuhlsäule","stein",1.6],sparren:["Dachsparren","holz",2],dachp:["Kupferschindeln","kupfer",1.4],zring:["Stundenfeld","glas",1.8],zmin:["Minutenring","messing",1.3],zspeiche:["Zifferblattspeiche","messing",1.2],zecke:["Zifferblatteinfassung","messing",3.2],zrueck:["Hinteres Zifferblatt","glas",3],gaube:["Dachgaube","kupfer",1.8],zlicht:["Zifferblattlampe","glas",.8],leucht:["Turmlicht","glas",1.4],
+ pendel:["Großes Pendel","messing",4],hemm:["Hemmung mit Anker","stahl",3],gewicht:["Uhrgewicht","stahl",1.8],glocke:["Glocke","messing",3],glmann:["Glockenschläger","messing",3],zeigerh:["Stundenzeiger","stahl",2.2],zeigerm:["Minutenzeiger","stahl",2.2],zeigers:["Sekundenzeiger","stahl",2],zseite:["Seitliches Zifferblatt","glas",3],fahne:["Wetterfahne","messing",1.8]};
 const MOBEL={teppich:"Teppich",bett:"Bett",hochbett:"Etagenbett",schrank:"Schrank",tisch:"Tisch",stuhl:"Stuhl",sessel:"Ohrensessel",regal:"Bücherregal",bild:"Gemälde",truhe:"Truhe",ofen:"Kanonenofen",kamin:"Kamin",werkbank:"Werkbank",werkz:"Werkzeugwand",globus:"Globus",fernrohr:"Fernrohr",orgel:"Dampforgel",gramm:"Grammofon",pflanze:"Topfpflanze",terra:"Glashaus",haenge:"Hängepflanze",luftschiff:"Luftschiffmodell",steuer:"Steuerrad",anker:"Anker",karte:"Seekarte",wanne:"Badewanne",spiegel:"Spiegel",destille:"Destille",tafel:"Konstruktionstafel",naeh:"Nähmaschine",harfe:"Harfe",schreib:"Schreibtisch",
- fassl:"Fass",kiste:"Kiste",lagerr:"Lagerregal",kohle:"Kohlenhaufen",tank:"Druckbehälter",pumpe:"Kolbenpumpe",oel:"Ölkanne",amboss:"Amboss",dreh:"Drehbank",herd:"Dampfherd",topf:"Kupfertöpfe",theke:"Tresen",tafelt:"Lange Tafel",tuer:"Prunktor",saeule:"Schaukasten",telegraf:"Telegraf",vorhang:"Vorhang",giess:"Schmelzofen",tiegel:"Gießtiegel",form:"Gussform",hammerw:"Dampfhammer",fraesm:"Zahnradfräse",schleif:"Schleifstein",band:"Fließband",arm:"Greifarm",robo:"Halbfertiger Automat",rechner:"Rechenmaschine",zeichen:"Zeichentisch",webst:"Webstuhl",presse:"Druckerpresse",glaso:"Glasofen",kolbenr:"Kolbenregal",uhrent:"Uhrmachertisch",bohrer:"Bohrautomat",lore:"Lore",becken:"Wasserbecken",beet:"Hochbeet",palme:"Palme",bank:"Gartenbank",sternk:"Himmelsmodell"};
-const DYT=["uhr","vent","pumpe","hammerw","fraesm","schleif","band","arm","rechner","webst","presse","bohrer","lore","sternk","prop","kuppel","teleskop"];
+ fassl:"Fass",kiste:"Kiste",lagerr:"Lagerregal",kohle:"Kohlenhaufen",tank:"Druckbehälter",pumpe:"Kolbenpumpe",oel:"Ölkanne",amboss:"Amboss",dreh:"Drehbank",herd:"Dampfherd",topf:"Kupfertöpfe",theke:"Tresen",tafelt:"Lange Tafel",tuer:"Prunktor",saeule:"Schaukasten",telegraf:"Telegraf",vorhang:"Vorhang",giess:"Schmelzofen",tiegel:"Gießtiegel",form:"Gussform",hammerw:"Dampfhammer",fraesm:"Zahnradfräse",schleif:"Schleifstein",band:"Fließband",arm:"Greifarm",robo:"Halbfertiger Automat",rechner:"Rechenmaschine",zeichen:"Zeichentisch",webst:"Webstuhl",presse:"Druckerpresse",glaso:"Glasofen",kolbenr:"Kolbenregal",uhrent:"Uhrmachertisch",bohrer:"Bohrautomat",lore:"Lore",becken:"Wasserbecken",beet:"Hochbeet",palme:"Palme",bank:"Gartenbank",sternk:"Himmelsmodell",zapf:"Zapfanlage",billard:"Billardtisch",karten:"Spieltisch",orches:"Orchestrion",wanneg:"Große Wanne",brause:"Regenbrause",liege:"Liege",sauna:"Schwitzkammer",buehne:"Drehbühne",sitze:"Sitzreihe",brunnen:"Springbrunnen",vogelk:"Vogelkäfig",schaukel:"Schaukel"};
+const DYT=["uhr","vent","pumpe","hammerw","fraesm","schleif","band","arm","rechner","webst","presse","bohrer","lore","sternk","prop","kuppel","teleskop","pendel","hemm","gewicht","glocke","glmann","zeigerh","zeigerm","zeigers","zseite","fahne","orches","wanneg","brause","buehne","brunnen","vogelk","schaukel"];
 const MMAT={bett:"holz",hochbett:"holz",schrank:"holz",tisch:"holz",stuhl:"holz",regal:"holz",terra:"glas",spiegel:"glas",destille:"glas",ofen:"stahl",amboss:"stahl",dreh:"stahl",tank:"kupfer",wanne:"kupfer",topf:"kupfer",orgel:"messing",herd:"stahl",pumpe:"stahl",gramm:"messing",kamin:"stein",kohle:"stein",giess:"stein",tiegel:"stahl",form:"stein",hammerw:"stahl",fraesm:"stahl",schleif:"stein",band:"stahl",arm:"messing",robo:"kupfer",rechner:"messing",presse:"stahl",glaso:"stein",kolbenr:"glas",bohrer:"stahl",lore:"stahl",becken:"stein",sternk:"messing"};
 /* Möbel: typ,x,höhe über Boden,breite,höhe */
 const RAUM={
@@ -47,6 +55,16 @@ Object.assign(GROSS,{
  "11L":"rechner,6,0,130,104|zeichen,146,0,50,62|stuhl,190,0,14,30|zeichen,210,0,50,62|regal,266,0,40,112|tafel,150,80,46,34|tafel,206,80,46,34|uhr,48,116,34,34|teppich,140,0,120,5",
  "11R":"zeichen,8,0,50,62|zeichen,66,0,50,62|regal,122,0,40,112|globus,166,0,24,46|luftschiff,96,120,70,34|rechner,196,0,110,96|tafel,10,80,46,34|karte,66,80,46,34|uhr,166,70,26,26|teppich,6,0,150,5"
 });
+Object.assign(GROSS,{
+ "13L":"zapf,4,0,120,112|theke,16,0,96,38|karten,136,0,52,26|stuhl,126,0,14,30|stuhl,186,0,14,30|fassl,212,0,28,36|fassl,242,0,28,36|fassl,227,36,28,36|kiste,276,0,28,24|bild,138,72,34,30|uhr,182,70,32,32|bild,262,84,30,34|haenge,218,104,18,46|teppich,120,0,90,5",
+ "13R":"orches,6,0,78,118|billard,96,0,96,30|karten,206,0,48,26|stuhl,196,0,14,30|stuhl,252,0,14,30|sessel,274,0,30,40|bild,104,74,34,34|uhr,150,72,34,34|bild,198,70,30,34|regal,240,66,56,40|haenge,92,108,16,42|teppich,90,0,150,5",
+ "14L":"wanneg,6,0,112,46|wanneg,130,0,96,42|brause,238,0,34,120|spiegel,30,74,40,34|haenge,92,104,18,48|spiegel,150,74,36,32|uhr,196,76,28,28|pflanze,226,0,18,44|palme,272,0,36,112",
+ "14R":"sauna,4,0,92,120|liege,106,0,56,30|liege,168,0,56,30|tank,232,0,34,80|tank,268,0,34,70|haenge,108,106,18,46|uhr,140,82,30,30|bild,182,76,34,32|pflanze,222,0,16,40|spiegel,112,60,1,1",
+ "15L":"buehne,4,0,220,146|kiste,232,0,28,24|kiste,264,0,30,28|saeule,236,30,1,1|bild,240,70,30,36|uhr,276,74,28,28|gramm,232,28,1,1|harfe,276,30,26,40",
+ "15R":"sitze,6,0,130,40|sitze,150,0,130,40|sitze,30,18,1,1|bild,14,72,36,40|bild,66,72,36,40|uhr,122,74,40,40|bild,180,72,36,40|bild,232,72,36,40|orgel,1,0,1,1|luftschiff,90,112,76,34|vorhang,276,40,32,84|teppich,2,0,290,5",
+ "16L":"brunnen,96,0,110,90|palme,6,0,50,136|palme,254,0,50,126|beet,54,0,46,26|beet,208,0,46,26|vogelk,56,64,34,76|vogelk,220,60,34,80|haenge,20,112,18,40|haenge,276,112,18,40",
+ "16R":"schaukel,96,0,76,128|palme,6,0,48,128|beet,52,0,46,26|terra,186,0,48,66|bank,240,0,44,28|vogelk,58,70,32,70|vogelk,246,64,34,76|palme,280,0,28,100|haenge,196,108,18,46|uhr,210,74,1,1"
+});
 const RAUM2={
  uhrmacher:"uhrent,6,0,58,40|stuhl,30,0,14,30|uhr,8,70,28,28|uhr,42,92,22,22|uhr,42,62,20,20|uhr,72,78,34,34|uhr,112,96,22,22|uhr,114,64,26,26|regal,112,0,34,54|uhrent,70,0,40,36|vent,60,146,46,20",
  glas:"glaso,4,0,54,104|kolbenr,66,0,40,74|kolbenr,110,0,38,74|bild,72,88,24,26|uhr,108,88,24,24|kiste,60,0,1,1|haenge,92,112,14,34|fassl,0,0,1,1|vent,50,146,46,20",
@@ -61,7 +79,7 @@ for(let r=0;r<4;r++)WAHL0["12_"+r]=["uhrmacher","glas","weber","labor"][r];
 
 function baueplan(wahl){
  wahl=wahl||{}; const fl=[]; const G=[]; // G: alle Zahnräder
- const orn=f=>wahl["o"+f]??(f%3), met=f=>wahl["m"+f]||["kupfer","messing","patina","messing","messing","kupfer","messing","silber","kupfer","messing","silber","patina","messing","messing","kupfer","patina","messing","kupfer","messing"][f];
+ const orn=f=>wahl["o"+f]??((f>=NF?f-NEU:f)%3), met=f=>wahl["m"+f]||["kupfer","messing","patina","messing","messing","kupfer","messing","silber","kupfer","messing","silber","patina","messing","kupfer","patina","messing","silber","messing","messing","kupfer","patina","messing","kupfer","messing"][f];
  let R;
  function add(f,ph,t,x,y,w,h,o){const n=TN[t]||[MOBEL[t]||t,MMAT[t]||"holz",.9];
   const p=Object.assign({f,ph,t,x,y,w,h,n:n[0],mat:n[1],wt:n[2],lay:ph>=4?1:0,s:1,a:0,mt:met(f),st:orn(f)},o||{});
@@ -83,7 +101,7 @@ function baueplan(wahl){
    if(!ok)break;const q=gear(f,ph,ok[0],ok[1],ok[2],m,g,false,o);pp=g;g=q;out.push(q);}
   return out;}
  let spine=null;const REND=[];
- for(let f=0;f<NF;f++){
+ for(let f=0;f<UHR;f++){
   fl[f]=PH.map(()=>[]); const b=BASE(f), fy=b-14, yc=b-226; R=rng(1000+f*77);
   const keller=f<3;
   /* 0 Gerüst */
@@ -93,7 +111,7 @@ function baueplan(wahl){
   if(f>3&&f<8||f===12)for(const x of[-242,234])add(f,0,"col",x,b-186,8,172,{a:2});
   add(f,0,"leiter",-462,b-144,28,130);add(f,0,"leiter",-462,b-274,28,130);
   for(let i=0;i<5;i++){add(f,0,"beam",-500+i*85,b-193,85,7);add(f,0,"beam",75+i*85,b-193,85,7);}
-  for(let i=0;i<4;i++)for(const s of[-393,82])for(let j=1;j>=0;j--)add(f,0,"wand",s+i*77.75,b-186+j*86,77.75,86,{a:f<4?f:f>7?1:4+((s<0?0:2)+(i>1?1:0)+f)%5,wt:1.1});
+  for(let i=0;i<4;i++)for(const s of[-393,82])for(let j=1;j>=0;j--)add(f,0,"wand",s+i*77.75,b-186+j*86,77.75,86,{a:f<4?f:f>12?4+f%4:f>7?1:4+((s<0?0:2)+(i>1?1:0)+f)%5,wt:1.1});
   for(const x of[-486,407])for(let j=1;j>=0;j--)add(f,0,"schacht",x,b-186+j*86,79,86);
   for(let j=3;j>=0;j--)add(f,0,"schacht",-68,b-260+j*61.5,136,61.5,{a:1});
   for(let i=0;i<5;i++){add(f,0,"stripw",-486+i*83.6,b-260,83.6,67,{a:i%3});add(f,0,"stripw",68+i*83.6,b-260,83.6,67,{a:(i+1)%3});}
@@ -152,7 +170,7 @@ function baueplan(wahl){
     if(dy&&t!=="uhr")o.drv=mid[1]||spine;
     add(f,3,t,x0+ +x,fy-oy-h,+w,+h,o);});
   if(f<4){R=rng(f*31+5);raum(GROSS[f+"L"],-393,0);R=rng(f*31+6);raum(GROSS[f+"R"],82,1);}
-  else if(f>7&&f<12){R=rng(f*31+5);raum(GROSS[f+"L"],-393,0);R=rng(f*31+6);raum(GROSS[f+"R"],82,1);}
+  else if(f>7&&f!==12){R=rng(f*31+5);raum(GROSS[f+"L"],-393,0);R=rng(f*31+6);raum(GROSS[f+"R"],82,1);}
   else for(let r=0;r<4;r++){R=rng(f*31+r);raum((f===12?RAUM2:RAUM)[wahl[f+"_"+r]||WAHL0[f+"_"+r]],FLATX[r],r);}
   R=rng(5000+f);
   /* 4 Verkleidung */
@@ -187,8 +205,9 @@ function baueplan(wahl){
    for(let i=0;i<4;i++)for(const s of[-393,82])add(f,6,"kett",s+i*77.75,b-162,77.75,16,{gl:.5,a:i});}
   else for(let i=0;i<4;i++)for(const s of[-393,82])if(i%2)add(f,6,"kett",s+i*77.75,b-162,77.75,16,{gl:.5,a:i});
  }
+ uhrenkomplex(fl,add,gear,()=>R,r=>R=r,spine);
  /* ===== Stollen ===== */
- for(let f=NF;f<NF+NS;f++){fl[f]=PH.map(()=>[]);R=rng(9000+f);const b=BASE(f),fy=b-14,k=f-NF,X0=-1290;
+ for(let f=NF;f<NF+NS;f++){fl[f]=PH.map(()=>[]);R=rng(9000+f-NEU);const b=BASE(f),fy=b-14,k=f-NF,X0=-1290;
   for(let i=7;i>=0;i--)add(f,0,"stolw",X0+i*75,b-120,75,120,{a:k});
   for(let i=8;i>=0;i--)add(f,0,"stempel",X0+i*74-6,b-120,18,106);
   for(let i=7;i>=0;i--)add(f,0,"gleis",X0+i*75,fy-3,75,17);
@@ -202,7 +221,7 @@ function baueplan(wahl){
   add(f,5,"schild",-1000,b-34,92,34);for(let i=0;i<7;i++)add(f,5,"ranke",X0+4+i*80,b-128,78,18,{s:i%2?-1:1});for(const x of[-1099,-911])add(f,5,"roset",x,b-124,26,26);for(const x of[-1200,-820])add(f,5,"medal",x,b-88,26,30);
   for(const x of[-1220,-1130,-1040,-950,-860,-770])add(f,6,"lampe",x,b-66,22,30,{gl:.8});for(let i=0;i<7;i++)add(f,6,"kett",X0+i*77.75,b-112,77.75,16,{gl:.5,a:i});}
  /* ===== Anbauten rechts am Turm ===== */
- for(let f=NF+NS;f<NT;f++){fl[f]=PH.map(()=>[]);R=rng(9000+f);const k=f-NF-NS,b=BASE(f),fy=b-14,yc=b-226,hf=[4,7,9][k],W=[290,240,400][k],XE=500+W,n=Math.round(W/80),sw=W/n;
+ for(let f=NF+NS;f<NT;f++){fl[f]=PH.map(()=>[]);R=rng(9000+f-NEU);const k=f-NF-NS,b=BASE(f),fy=b-14,yc=b-226,hf=[4,7,9][k],W=[290,240,400][k],XE=500+W,n=Math.round(W/80),sw=W/n;
   for(let i=0;i<n;i++)add(f,0,"slab",500+i*sw,b-14,sw,14);
   for(let i=0;i<n;i++)add(f,0,"trag",500,b+i*26,W-i*sw*.86,60+i*18,{a:i});
   for(let i=1;i<=n;i++){const x=500+i*sw-14;if(k<2)add(f,0,"col",x,b-137,14,123);else i===n?add(f,0,"col",x,b-137,14,123):add(f,0,"col",x,b-62,14,48);if(k<2)add(f,0,"col",x,b-260,14,123,{a:1});}
@@ -227,4 +246,82 @@ function baueplan(wahl){
  for(const p of fl){let a=1e9,z=-1e9;for(const q of p)for(const t of q){a=Math.min(a,t.y);z=Math.max(z,t.y+t.h);}p.y0=a;p.y1=z;}
  return fl;
 }
-if(typeof module!=="undefined")Object.assign(globalThis,{FH,HW,NF,NS,NT,BASE,istStollen,istAnbau,rng,TN,MOBEL,RAUM2,RAUM,GROSS,FLATX,WAHL0,baueplan});
+/* ===== Uhrenkomplex ===== */
+function uhrenkomplex(fl,add,gear,RR,setR,spine){
+ const f=UHR,b=BASE(f),fy=b-14,cy=UH.cy;fl[f]=PH.map(()=>[]);setR(rng(7777));const R=()=>RR()();
+ const A=(ph,t,x,y,w,h,o)=>add(f,ph,t,x,y,w,h,o);
+ /* 0 Gerüst */
+ for(let i=0;i<5;i++){A(0,"slab",-500+i*85,b-14,85,14);A(0,"slab",75+i*85,b-14,85,14);}A(0,"steg",-75,b-14,150,14,{lay:1});
+ for(const x of[-500,486,-407,393,-190,176]){A(0,"col",x,b-137,14,123);A(0,"col",x,b-260,14,123,{a:1});}
+ A(0,"leiter",-462,b-144,28,130);A(0,"leiter",-462,b-274,28,130);
+ for(let i=0;i<4;i++)for(const s of[-393,82])for(let j=1;j>=0;j--)A(0,"wand",s+i*77.75,b-186+j*86,77.75,86,{a:8,wt:1.1});
+ for(const x of[-486,407])for(let j=1;j>=0;j--)A(0,"schacht",x,b-186+j*86,79,86);
+ for(let j=2;j>=0;j--)A(0,"schacht",-82,b-260+j*82,164,82,{a:1});for(let i=0;i<5;i++){A(0,"stripw",-486+i*81,b-260,81,74,{a:i%3});A(0,"stripw",82+i*81,b-260,81,74,{a:(i+1)%3});}
+ for(let i=0;i<5;i++){A(0,"slab",-500+i*75,b-274,75,14);A(0,"slab",125+i*75,b-274,75,14);}
+ for(let j=0;j<7;j++)for(const x of[-440,426])A(0,"col",x,b-397-j*123,14,123);
+ for(let j=0;j<6;j++)for(let i=0;i<8;i++)A(0,"uhrw",-426+i*106.5,b-417-j*143,106.5,143,{a:(i+j)%3});
+ for(const d of[560,846])for(let i=0;i<8;i++)A(0,"galerie",-426+i*106.5,b-d,106.5,12);
+ for(let j=0;j<7;j++)A(0,"leiter",-420,b-404-j*123,24,130);
+ for(let i=0;i<10;i++)A(0,"slab",-450+i*90,b-1134,90,14);
+ for(const x of[-430,-262,-96,80,246,414])A(0,"saeul",x,b-1340,18,206);
+ for(let i=0;i<10;i++)A(0,"slab",-460+i*92,b-1354,92,14);
+ for(const s of[-1,1])for(let i=0;i<3;i++)A(0,"sparren",s<0?-468:0,UH.spitze,468,620,{s,a:i});
+ /* 1 Mechanik */
+ const g1=gear(f,1,-45,b+34-66,14,4,spine,false,{dz:1});
+ const ok=(x,y,r)=>{const B=Math.abs(x)+r<390&&y-r>b-256&&y+r<b-20&&(Math.abs(x)+r<176||y+r<b-116),K=Math.abs(x)+r<122&&y-r>b-360&&y+r<b-150,D=Math.abs(x)+r<424&&y-r>b-1118&&y+r<b-278;return B||K||D;};
+ const wachse=(L,m,t0,t1,n,ok,dz,neu)=>{let k=0;for(let v=0;v<30000&&k<n;v++){const g=L[Math.floor((R()<neu?1-R()*R()*.5:R())*L.length)];const t=Math.round(t0+Math.pow(R(),1.5)*(t1-t0)),r=m*t/2,w=R()*Math.PI*2,x=g.gx+Math.cos(w)*(g.r+r),y=g.gy+Math.sin(w)*(g.r+r);if(!ok(x,y,r+m))continue;if(L.some(q=>q!==g&&Math.hypot(q.gx-x,q.gy-y)<q.r+r+2.2*m))continue;L.push(gear(f,1,x,y,t,m,g,false,{dz}));k++;}return L;};
+ const LA=[g1];let ob=g1; // Steigkette durch die Öffnung nach oben, damit das Werk sicher angetrieben ist
+ for(const[t,w]of[[20,-1.2],[13,-1.9],[22,-1.25],[14,-1.85]]){const r=2*t,x=ob.gx+Math.cos(w)*(ob.r+r),y=ob.gy+Math.sin(w)*(ob.r+r);ob=gear(f,1,x,y,t,4,ob,false,{dz:1});LA.push(ob);}
+ const gr=[gear(f,1,ob.gx,ob.gy,10,6,ob,true,{dz:0})];wachse(gr,6,12,42,46,(x,y,r)=>Math.abs(x)+r<424&&y-r>b-1118&&y+r<b-278,0,.5);
+ wachse(LA,4,9,34,90,ok,1,.25);
+ // Zeigerwelle genau in der Mitte
+ let best=null;for(const g of gr)for(let t=9;t<34;t++){const rc=78,ri=3*t,a=g.r+ri,c=ri+rc,D=Math.hypot(g.gx,g.gy-cy);if(a+c<D+1||Math.abs(a-c)>D-1||D<rc+20)continue;if(!best||t<best[1])best=[g,t,a,c,D];}
+ const[bg,bt,ba,bc,bD]=best,q=(bD*bD+ba*ba-bc*bc)/(2*bD),hh=Math.sqrt(ba*ba-q*q),ux=-bg.gx/bD,uy=(cy-bg.gy)/bD;
+ const zw=gear(f,1,bg.gx+ux*q-uy*hh,bg.gy+uy*q+ux*hh,bt,6,bg,false,{dz:5});const mitte=gear(f,1,0,cy,26,6,zw,false,{dz:5,gs:7,ml:"messing",n:"Zeigerrad, 26 Zähne",wt:3});
+ const LB=[];for(let i=2;i<LA.length;i+=9)LB.push(gear(f,1,LA[i].gx,LA[i].gy,10,2.8,LA[i],true,{dz:3}));wachse(LB,2.8,9,30,120,ok,3,.2);
+ const LC=[];for(let i=1;i<gr.length;i+=4)LC.push(gear(f,1,gr[i].gx,gr[i].gy,14,2,gr[i],true,{dz:4}));wachse(LC,2,10,34,130,ok,4,.2);
+ A(1,"hemm",-46,b-318,92,84,{lay:2,dz:7,drv:ob});A(1,"pendel",-130,b-262,260,232,{lay:2,dz:8,drv:ob});
+ for(const x of[-372,-330,300,342])A(1,"gewicht",x,b-250,30,176,{lay:2,dz:6,drv:ob});
+ /* 2 Rohre */
+ for(let j=0;j<10;j++)for(const x of[-436,424])A(2,"rohrv",x,b-360-j*84.6,11,84.6,{a:j%3===2?1:0});
+ for(let i=0;i<4;i++)for(const s of[-393,82])A(2,"rohrh",s+i*77.75,b-182,77.75,8,{a:i%2});for(let i=0;i<4;i++)for(const s of[-393,82])A(2,"kabel",s+i*77.75,b-171,77.75,9,{a:i});
+ for(let j=0;j<4;j++)for(const x of[-442,420])A(2,"ventil",x,b-420-j*190,22,22,{a:j%2});for(const x of[-442,418])for(const d of[520,1010])A(2,"mano",x,b-d,24,24,{lay:2,dz:9});for(const x of[-482,414])A(2,"kasten",x,b-90,18,30);
+ for(let i=0;i<8;i++)A(2,"rohrh",-420+i*105,b-1128,105,8,{a:i%2});
+ /* 3 Einrichtung */
+ const e=(t,x,oy,w,h,o)=>A(3,t,x,fy-oy-h,w,h,Object.assign({a:Math.floor(R()*4)},DYT.includes(t)&&t!=="uhr"?{drv:ob}:{},DYT.includes(t)?{lay:2,dz:6}:{},o||{}));
+ e("teppich",-385,0,180,5);e("uhrent",-300,0,58,40);e("stuhl",-276,0,14,30);e("regal",-238,0,40,96);e("zeichen",-388,0,46,60);e("tafel",-290,62,44,34);
+ e("teppich",210,0,170,5);e("werkbank",204,0,64,38);e("werkz",206,58,58,34);e("sessel",274,0,30,40);e("globus",308,0,24,46);e("regal",344,0,44,64);
+ A(3,"zrueck",-330,cy-330,660,660,{lay:0});
+ for(const[x,w,d]of[[-70,140,0],[-216,76,1],[140,76,1],[-352,60,2],[292,60,2]])A(3,"glocke",x,b-1336+(d?26-d*4:14),w,w*1.12,{lay:2,dz:6,drv:mitte,a:d});
+ for(const s of[-1,1])A(3,"glmann",s<0?-140:66,b-1134-104,74,104,{lay:2,dz:7,drv:mitte,s});
+ /* 4 Verkleidung */
+ for(const x of[-505,481,-411,389,-196,172])A(4,"pil",x,b-193,22,179);for(const x of[-389,-300,196,296])A(4,"bogen",x,b-186,x<0?106:94,36);
+ for(let i=0;i<5;i++){A(4,"gesims",-508+i*86.6,b-17,86.6,20,{a:i?0:1});A(4,"gesims",75+i*86.6,b-17,86.6,20,{a:i<4?0:2});}
+ for(const x of[-486,407])A(4,"fass",x,b-186,79,96);for(let i=0;i<12;i++)A(4,"gesims",-508+i*84.7,b-277,84.7,20);
+ for(const s of[-1,1])for(let j=1;j>=0;j--)A(4,"butt",s<0?-546:500,b-260+j*130,46,130,{s});
+ for(let i=0;i<4;i++)A(4,"zecke",i%2?0:-440,cy-(i<2?440:0),440,440,{a:i,wt:3.2});
+ const sek=(ph,t,r0,r1,i,o)=>{const m=i*Math.PI/6-Math.PI/2,d=Math.PI/12;let a=1e9,z=-1e9,u=1e9,v=-1e9;for(const r of[r0,r1])for(const w of[m-d,m,m+d]){const x=Math.cos(w)*r,y=cy+Math.sin(w)*r;a=Math.min(a,x);z=Math.max(z,x);u=Math.min(u,y);v=Math.max(v,y);}A(ph,t,a,u,z-a,v-u,Object.assign({a:i,r0,r1},o||{}));};
+ for(let i=0;i<12;i++)sek(4,"zspeiche",92,266,i);for(let i=0;i<12;i++)sek(4,"zmin",338,366,i);for(let i=1;i<=12;i++)sek(4,"zring",262,340,i%12);
+ for(const s of[-1,1])A(4,"zseite",s<0?-512:432,cy-190,80,380,{lay:3,dz:1,s,drv:mitte});
+ for(let i=0;i<11;i++)A(4,"gesims",-464+i*84.4,b-1137,84.4,20);for(let i=0;i<5;i++)A(4,"bogen",[-412,-246,-78,98,264][i],b-1338,[150,150,158,148,150][i],46);for(let i=0;i<11;i++)A(4,"gel",-440+i*80,b-1158,80,24);for(let i=0;i<11;i++)A(4,"gesims",-474+i*86.2,b-1357,86.2,20);
+ for(let r=0;r<13;r++){const y1=UH.top-r*(620/13),y0=UH.top-(r+1)*(620/13),W=dachB(y1),n=Math.max(1,Math.round(W/62));for(let i=0;i<n;i++){const u0=-1+2*i/n,u1=-1+2*(i+1)/n;const xs=[u0*W,u1*W,u0*dachB(y0),u1*dachB(y0)];const a=Math.min(...xs),z=Math.max(...xs);A(4,"dachp",a,y0,Math.max(4,z-a),y1-y0,{u0,u1,a:r});}}
+ for(const x of[-230,-36,158])A(4,"gaube",x,b-1354-(x===-36?210:120),72,96);
+ /* 5 Zierrat */
+ for(const x of[-505,481,-411,389,-196,172])A(5,"roset",x-2,b-200,26,26);for(let i=0;i<4;i++)for(const s of[-393,82])A(5,"ranke",s+i*77.75,b-203,77.75,20,{s:i%2?-1:1});
+ for(let i=0;i<12;i++){A(5,"niet",-500+i*83.3,b-264,83.3,8);A(5,"ranke",-500+i*83.3,b-294,83.3,22,{s:i%2?-1:1});}
+ for(let j=0;j<8;j++)for(const x of[-450,424])A(5,"ranke",x,b-396-j*104,26,96,{a:1,s:j%2?1:-1});
+ for(let i=0;i<11;i++)A(5,"ranke",-462+i*84,b-1160,84,22,{s:i%2?-1:1});for(let i=0;i<11;i++)A(5,"ranke",-472+i*86,b-1382,86,26,{s:i%2?-1:1});
+ for(let i=0;i<4;i++){const x=i%2?1:-1,y=i<2?-1:1;A(5,"medal",x*372-13,cy+y*372-15,26,30);A(5,"roset",x*318-13,cy+y*398-13,26,26);A(5,"roset",x*398-13,cy+y*318-13,26,26);A(5,"eck",x<0?-424:390,cy+(y<0?-424:392),34,34,{s:-x});}
+ for(const x of[-438,-268,-104,72,238,406])A(5,"krone",x,b-1398,34,44);for(const s of[-1,1]){A(5,"volute",s<0?-520:444,b-1230,76,110,{s});A(5,"volute",s<0?-520:460,b-350,60,84,{s});for(const d of[1120,1330])A(5,"speier",s<0?-512:460,b-d,52,30,{s});A(5,"krone",s<0?-500:466,b-316,34,44);}
+ for(const x of[-311,-210,190,300])A(5,"kette",x-10,b-186,20,34);A(5,"schild",-75,b-310,150,40);for(const x of[-460,434])A(5,"medal",x,b-90,26,30);
+ for(let i=0;i<8;i++){const y=UH.top-60-i*64,W=dachB(y);for(const s of[-1,1])A(5,"ranke",s*W-13,y-62,26,62,{a:1,s});}
+ A(5,"fahne",-60,UH.spitze-96,120,110,{lay:3,dz:3});
+ A(5,"zeigerh",-215,cy-215,430,430,{lay:3,dz:4,drv:mitte});A(5,"zeigerm",-330,cy-330,660,660,{lay:3,dz:5,drv:mitte});A(5,"zeigers",-340,cy-340,680,680,{lay:3,dz:6,drv:mitte});
+ /* 6 Lichter */
+ for(let i=0;i<12;i++){const w=i*Math.PI/6-Math.PI/12;A(6,"zlicht",Math.cos(w)*301-9,cy+Math.sin(w)*301-9,18,18,{gl:1});}
+ for(const x of[-360,-262,218,318])A(6,"kron",x,b-186,44,46,{gl:1});for(const x of[-412,392,-198,176])A(6,"lampe",x,b-132,22,30,{gl:.8});for(const x of[-486,466])A(6,"roehre",x,b-60,12,40,{gl:.7,a:x<0?0:1});
+ for(const s of[-1,1])for(const d of[126,1000,700,420])A(6,"laterne",d===126?(s<0?-572:548):(s<0?-486:462),b-d,24,48,{gl:1,s});
+ for(const x of[-346,-180,-12,156,322])A(6,"laterne",x,b-1330,24,48,{gl:.9,s:1});for(let i=0;i<11;i++)A(6,"kett",-440+i*80,b-1330,80,16,{gl:.5,a:i});
+ for(let r=0;r<6;r++){const y=UH.top-40-r*86,W=dachB(y);for(const s of[-1,1])A(6,"zlicht",s*W*.96-7,y-7,14,14,{gl:.7});}A(6,"leucht",-16,UH.spitze-6,32,40,{gl:1.4});
+}
+if(typeof module!=="undefined")Object.assign(globalThis,{FH,HW,NF,NS,NT,UHR,BASE,istStollen,istAnbau,rng,TN,MOBEL,RAUM2,RAUM,GROSS,FLATX,WAHL0,baueplan});

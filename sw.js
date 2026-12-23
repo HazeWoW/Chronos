@@ -1,5 +1,5 @@
 /* Chronos: läuft auch ohne Netz. Lädt mit Netz immer die neueste Fassung. */
-const N="chronos-1.1",D=["./","index.html","stil.css?v=1.1","daten.js?v=1.1","teile.js?v=1.1","spiel.js?v=1.1","zeichnen.js?v=1.1","welt.js?v=1.1","menue.js?v=1.1","manifest.json","icon-180.png","icon-192.png","icon-512.png"];
+const N="chronos-1.2",D=["./","index.html","stil.css?v=1.2","daten.js?v=1.2","teile.js?v=1.2","spiel.js?v=1.2","zeichnen.js?v=1.2","welt.js?v=1.2","menue.js?v=1.2","manifest.json","icon-180.png","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(N).then(c=>c.addAll(D.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("chronos-")&&x!==N).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin)return;
