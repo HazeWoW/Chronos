@@ -10,10 +10,15 @@ const STANDARD = {
   schlag: true,      // Stundenschlag der großen Uhr
   laut: 60,          // Lautstärke der Glocke in Prozent
   nachtruhe: true,   // kein Ton zwischen 22 und 7 Uhr
+  tag0: 6,           // Beginn der Tagschicht (Uhr)
+  tag1: 18,          // Ende der Tagschicht (Uhr)
+  nachtT: 33,        // Anteil der Leute in der Nachtschicht in Prozent
+  wetter: true,      // Wetter und Jahreszeiten zeigen
+  wetterArt: "auto", // auto, klar, wolken, schnee, regen, nebel, gewitter, laub
   sterne: true       // neue Teile nach der Pause funkeln lassen
 };
 /* ===== ENDE HIER ANPASSEN ===== */
-const VERSION = "1.2.1";
+const VERSION = "1.3";
 const PH = ["Gerüst","Mechanik","Rohre","Einrichtung","Verkleidung","Zierrat","Lichter"];
 const ETAGEN = [
   {n:"Kesselhaus", z:"Untergeschoss 3", b:"Hier entsteht der Dampf. Die Maschine treibt später den ganzen Turm an."},
@@ -80,6 +85,11 @@ Object.assign(ERF,{
   feder: {n:"Unruhfeder", b:"Gibt jedem Werkzeug den richtigen Takt.", t:[60*H,90*H,120*H], w:"Mechanik 10 % schneller je Stufe", ph:[1], f:.1},
   glanz: {n:"Poliermaschine", b:"Bringt Messing in Minuten auf Hochglanz.", t:[70*H,110*H], w:"Verkleidung, Zierrat und Lichter 10 % schneller je Stufe", ph:[4,5,6], f:.1}
 });
+Object.assign(ERF,{
+  spiegel:{n:"Sonnenspiegel", b:"Messingspiegel folgen der Sonne und machen zusätzlichen Dampf. Nur bei Tageslicht.", t:[5*H,20*H,45*H,80*H], w:"Bei Tageslicht alles 10 % schneller je Stufe"},
+  licht:  {n:"Lichtkletterer", b:"Automat mit Sonnenfächer für Gerüst, Verkleidung, Zierrat und Lichter. Klappt sich abends zusammen.", t:[9*H,26*H,50*H,90*H], w:"+1 Trupp je Stufe, nur bei Tageslicht, dafür 60 % schneller"}
+});
+const WETTERN={auto:"Nach Jahreszeit",schnee:"Schnee",regen:"Regen",nebel:"Nebel",gewitter:"Gewitter",laub:"Herbstlaub",wolken:"Wolken",klar:"Klar"};
 const VORN_W = "Ada,Elsbeth,Mathilda,Wilhelmine,Ottilie,Klara,Henriette,Rosalie,Friederike,Thea,Greta,Leopoldine,Auguste,Cosima,Hedwig,Isolde,Josefine,Käthe,Luise,Minna,Nora,Paula,Ricarda,Sibylle,Undine,Valerie,Wanda,Zelda,Amalie,Berta".split(",");
 const VORN_M = "Anton,Balthasar,Konrad,Dietrich,Emil,Ferdinand,Gustav,Hieronymus,Ignaz,Jakob,Kaspar,Leopold,Magnus,Nepomuk,Oskar,Philipp,Quirin,Richard,Severin,Theodor,Ulrich,Viktor,Waldemar,Xaver,Zacharias,Albert,Bruno,Clemens,Edgar,Franz".split(",");
 const NACHN = "Kupferstich,Zahnrad,Dampfmann,Nietenbeck,Federling,Kesselring,Rußig,Kolbenstein,Uhrig,Messinger,Ventil,Schraubenzieher,Funkenflug,Eisenhut,Pendel,Ankerwick,Glockner,Räderich,Schwung,Kurbler,Hebel,Lötzinn,Blechner,Spindler,Triebel,Zeiger,Unruh,Ölmann,Rohrbach,Zapfen,Hammerl,Lampert,Riemer,Kranich,Drahtig,Feinschliff,Stahlhoff,Kohlhaas,Lunker,Windeisen".split(",");
