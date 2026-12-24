@@ -41,14 +41,14 @@ const SCL={k:-1,v:0};function schneeLage(ms){if(!S.cfg.wetter)return 0;if(S.cfg.
 /* Baufilm: jedes fertige Teil mit seiner Zeit, 7 Zeichen je Teil */
 const Z64="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 const z64=(n,l)=>{let s="";for(let i=0;i<l;i++){s=Z64[n%64]+s;n=Math.floor(n/64);}return s;};
-function filmTeil(f,p,i,ms){S.film+=z64((f*7+p)*512+i,3)+z64(Math.max(0,Math.round((ms-S.start)/1e4)),4);}
-function filmLesen(){const V={};for(let i=0;i<64;i++)V[Z64[i]]=i;const n=(a,l)=>{let r=0;for(let i=0;i<l;i++)r=r*64+V[S.film[a+i]];return r;},L=[];let t=S.start;for(let a=0;a+7<=S.film.length;a+=7){const c=n(a,3);t=Math.max(t,S.start+n(a+3,4)*1e4);L.push({f:Math.floor(c/3584),p:Math.floor(c/512)%7,i:c%512,t});}return L;}
+function filmTeil(f,p,i,ms){S.film+=z64((p<7?f*7+p:280+f)*512+i,3)+z64(Math.max(0,Math.round((ms-S.start)/1e4)),4);}
+function filmLesen(){const V={};for(let i=0;i<64;i++)V[Z64[i]]=i;const n=(a,l)=>{let r=0;for(let i=0;i<l;i++)r=r*64+V[S.film[a+i]];return r;},L=[];let t=S.start;for(let a=0;a+7<=S.film.length;a+=7){const c=n(a,3);t=Math.max(t,S.start+n(a+3,4)*1e4);const d=Math.floor(c/512);L.push(d<280?{f:Math.floor(d/7),p:d%7,i:c%512,t}:{f:d-280,p:7,i:c%512,t});}return L;}
 /* Für Stände von vor 1.3: Reihenfolge nach den Bauregeln, Zeiten nach Aufwand und Bautagebuch */
 function filmErgaenzen(){if(S.film!==undefined)return;S.film="";const echt=S,jetzt=Math.max(S.last||0,S.start+1),be=new Set(S.jobs.map(j=>j.f+"_"+j.p+"_"+j.i));
-  const E=[],anker=[],log=S.log.map(l=>[l[0],l[1]]);S=Object.assign({},echt,{jobs:[],q:Array.from({length:NT},()=>PH.map(()=>0)),anb:Object.fromEntries([NF+NS,NF+NS+1,NF+NS+2].map(k=>[k,true]))});
+  const E=[],anker=[],log=S.log.map(l=>[l[0],l[1]]);S=Object.assign({},echt,{jobs:[],q:Array.from({length:NT},()=>PH.map(()=>0)),anb:Object.fromEntries(Object.keys(ANBV).map(k=>[k,true]))});
   try{const ziel=echt.q,R=rng(echt.seed%99991+1);let rest=0;for(const q of ziel)for(const x of q)rest+=x;let w=0;
-    while(rest>0){let c=[],su=0;for(let f=0;f<NT;f++)for(let p=0;p<7;p++){const r=ziel[f][p]-S.q[f][p];if(r>0&&offen(f,p)){c.push([f,p,r]);su+=r;}}
-      if(!c.length)for(let f=0;f<NT&&!c.length;f++)for(let p=0;p<7;p++)if(ziel[f][p]>S.q[f][p]){c.push([f,p,1]);su=1;break;}
+    while(rest>0){let c=[],su=0;for(let f=0;f<NT;f++)for(let p=0;p<PH.length;p++){const r=ziel[f][p]-S.q[f][p];if(r>0&&offen(f,p)){c.push([f,p,r]);su+=r;}}
+      if(!c.length)for(let f=0;f<NT&&!c.length;f++)for(let p=0;p<PH.length;p++)if(ziel[f][p]>S.q[f][p]){c.push([f,p,1]);su=1;break;}
       let r=R()*su,x=c[c.length-1];for(const y of c)if((r-=y[2])<=0){x=y;break;}const[f,p]=x,i=S.q[f][p]++;rest--;w+=aufwand(E.length);if(!be.has(f+"_"+p+"_"+i))E.push([f,p,i,w]);
       if(S.q[f][p]===PLAN[f][p].length){const l=log.find(l=>l[1]===`${ETAGEN[f].n}: ${PH[p]} fertig`);if(l)anker.push([E.length-1,l[0]]);}}
   }finally{S=echt;}

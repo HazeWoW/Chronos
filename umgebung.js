@@ -22,7 +22,7 @@ function wetterVorn(){const{art,st}=W0;if(st<=0||art==="klar"||art==="wolken")re
   else{const o=schirmY(hoechst()),l=schirmX(-506),r=schirmX(506);cx.beginPath();cx.rect(0,0,VW,hy);if(o<hy)cx.rect(l,o,r-l,hy-o);cx.clip("evenodd");niederschlag(1);}
   cx.restore();}weltT();}
 /* Schnee, der liegen bleibt */
-const SNART=new Set(["erker","speier","laterne","dachp","gaube","huelle","krone","mast"]);
+const SNART=new Set(["erker","speier","laterne","dachp","gaube","huelle","krone","mast","ausdach","bdach","wturm"]);
 function schneeListe(){SNP=[];for(let f=3;f<NT;f++)if(!istStollen(f))for(const q of PLAN[f])for(const p of q)if(SNART.has(p.t))SNP.push(p);}
 function schicht(pts,d){const x0=weltX(-60),x1=weltX(VW+60);let ok=false;for(let i=0;i<pts.length;i+=2)if(pts[i]>x0&&pts[i]<x1)ok=true;if(!ok&&!(pts[0]<x0&&pts[pts.length-2]>x1))return;const w=d*SNL;if(w*cam.s<.35)return;cx.lineCap="round";cx.lineJoin="round";for(const[f,b,o]of[["#93a1b5",w,0],["#e9eef6",w*.78,-w*.16]]){cx.strokeStyle=f;cx.lineWidth=b;cx.beginPath();for(let i=0;i<pts.length;i+=2)i?cx.lineTo(pts[i],pts[i+1]-w*.35+o):cx.moveTo(pts[0],pts[1]-w*.35+o);cx.stroke();}cx.lineCap="butt";cx.lineJoin="miter";}
 function schnee(){if(SNL<.04)return;const x0=weltX(0)-50,x1=weltX(VW)+50,y0=weltY(0)-40,y1=weltY(VH)+40;
@@ -31,7 +31,7 @@ function schnee(){if(SNL<.04)return;const x0=weltX(0)-50,x1=weltX(VW)+50,y0=welt
  const Y=kranY||0,L=(VOR?3:M("kran"))?560:210;if(Y>y0&&Y<y1){schicht([-890,Y-7,-760+L,Y-7],4);schicht([-784,Y-35,-736,Y-35],6);}
  let t=0;for(let f=0;f<UHR;f++)if(VOR||komplett(f,0))t=f;if(!VOR&&t<UHR-1&&S.q[t+1][0]===0&&S.q[t][0]>=PLAN[t][0].length)schicht([-498,BASE(t)-FH,498,BASE(t)-FH],7);
  for(const p of SNP){if(!p.da||p.x>x1||p.x+p.w<x0||p.y>y1||p.y+p.h<y0)continue;const{x,y,w,h}=p;
-  if(p.t==="erker")schicht([x,y+18,x+w,y+18],5);else if(p.t==="speier")schicht(p.s<0?[x+6,y+6,x+w,y+3]:[x,y+3,x+w-6,y+6],4);else if(p.t==="laterne")schicht([x+4,y+17,x+9,y+9,x+15,y+9,x+20,y+17],3.4);else if(p.t==="gaube"){cx.save();malTeil(cx,p);cx.restore();schicht([x-4,y+36,x+w/2,y-5,x+w+4,y+36],7);}else if(p.t==="krone")schicht([x+12,y+9,x+22,y+9],4);
+  if(p.t==="erker")schicht([x,y+18,x+w,y+18],5);else if(p.t==="speier")schicht(p.s<0?[x+6,y+6,x+w,y+3]:[x,y+3,x+w-6,y+6],4);else if(p.t==="laterne")schicht([x+4,y+17,x+9,y+9,x+15,y+9,x+20,y+17],3.4);else if(p.t==="gaube"){cx.save();malTeil(cx,p);cx.restore();schicht([x-4,y+36,x+w/2,y-5,x+w+4,y+36],7);}else if(p.t==="ausdach"){if(!p.a)schicht([x,y+h-5,x+w/2-w*.4,y,x+w/2-w*.26,y-22],6),schicht([x+w/2+w*.26,y-22,x+w/2+w*.4,y,x+w,y+h-5],6);}else if(p.t==="bdach")schicht(p.a===0?[x+2,y+h-5,x+26,y+12,x+w,y+12]:p.a===3?[x,y+12,x+w-26,y+12,x+w-2,y+h-5]:[x,y+12,x+w,y+12],6);else if(p.t==="wturm")schicht([x-3,y+14,x+w/2,y-8,x+w+3,y+14],5);else if(p.t==="krone")schicht([x+12,y+9,x+22,y+9],4);
   else if(p.t==="huelle"){const X=p.a?x:x+w,P=[];for(let i=0;i<=9;i++){const a=p.a?-Math.PI/2+i*.13:-Math.PI/2-1.17+i*.13;P.push(X+Math.cos(a)*(w-3),y+h/2+Math.sin(a)*(h/2-3));}schicht(P,8);}
   else if(p.t==="dachp"){const a=dachB(y+h),b=dachB(y);cx.globalAlpha=Math.min(.86,SNL*.9);cx.beginPath();cx.moveTo(p.u0*b,y);cx.lineTo(p.u1*b,y);const n=4,yy=k=>y+h*(.66+.26*wz(p.i+k*7.3,p.a)),xx=k=>(p.u1+(p.u0-p.u1)*k/n);for(let k=0;k<=n;k++){const Y=yy(k),q=xx(k)*dachB(Y);if(!k)cx.lineTo(q,Y);else cx.quadraticCurveTo((xx(k-.5))*a,Y+h*.2,q,Y);}cx.closePath();cx.fillStyle=p.a%2?"#dfe6f0":"#e8edf5";cx.fill();cx.globalAlpha=1;}}}
 /* Lagerfeuer am Zeltplatz */
@@ -59,5 +59,6 @@ function schlafend(p){const b=bettPlatz(p);if(b.zelt){if(Math.sin(zeit*.8+p.id)>
 function zzz(x,y,p){if(cam.s<.55)return;cx.fillStyle="#cfd8ea";cx.textAlign="left";cx.textBaseline="alphabetic";for(let i=0;i<3;i++){const q=mod(zeit*.22+i/3+p.id*.13,1);cx.globalAlpha=Math.sin(q*Math.PI)*.8;cx.font=`italic ${7+q*6}px Georgia,serif`;cx.fillText("z",x+q*12+Math.sin(q*6)*2,y-q*24);}cx.globalAlpha=1;}
 /* Wohin am Feierabend? */
 function feierabendOrt(){const o=[];for(const f of[13,14,15,16])if(komplett(f,3)&&f<UHR)o.push(f);if(!o.length||Math.random()<.16)return{ort:"feuer",f:-1,x:FEUER+(Math.random()<.5?-1:1)*(38+Math.random()*32),pose:"sitz",d:50+Math.random()*120};
+ if(steht(AUS)&&komplett(6,3)&&Math.random()<.3)return{ort:"aussicht",f:AUS,x:1600+Math.random()*130,pose:"steh",d:60+Math.random()*120};
  const f=o[Math.floor(Math.random()*o.length)],s=Math.random()<.5?-1:1;return{ort:f,f,x:f===15?(Math.random()<.85?100+Math.floor(Math.random()*9)*29:-120-Math.random()*60):s*(100+Math.random()*275),pose:f===13?"trink":f===15?"sitzh":"steh",d:50+Math.random()*150};}
-const ORTN={feuer:"sitzt am Lagerfeuer",13:"ist in der Taverne",14:"ist im Badehaus",15:"ist im Theater",16:"ist im Wintergarten"};
+const ORTN={feuer:"sitzt am Lagerfeuer",13:"ist in der Taverne",14:"ist im Badehaus",15:"ist im Theater",16:"ist im Wintergarten",aussicht:"ist auf dem Aussichtsturm"};
