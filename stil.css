@@ -1,7 +1,7 @@
 /* ===== CHRONOS – Aussehen ===== */
 :root{--ms0:#ffe9a8;--ms1:#e3b85c;--ms2:#a87a2c;--ms3:#5c3d15;--ms4:#2a1a09;--gr0:#17171a;--gr1:#212126;--gr2:#2c2b30;--tx:#f1e4c8;--tx2:#b9a98a;--ku:#dd8a55;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#17130f;color:var(--tx);font:15px/1.4 Georgia,"Times New Roman",serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;position:fixed;inset:0;-webkit-text-size-adjust:100%}
+html,body{margin:0;height:var(--hoehe,100%);overflow:hidden;background:#17130f;color:var(--tx);font:15px/1.4 Georgia,"Times New Roman",serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;position:absolute;left:0;right:0;top:0;-webkit-text-size-adjust:100%}
 #welt{position:absolute;inset:0;touch-action:none;display:block}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:manipulation}
 .platte,#blatt,#leiste,.karte,.dbox,#info>div{border:2px solid var(--ms2);background:radial-gradient(circle at 7px 7px,var(--ms0) 0 1.5px,var(--ms3) 1.6px 3.4px,transparent 3.6px),radial-gradient(circle at calc(100% - 7px) 7px,var(--ms0) 0 1.5px,var(--ms3) 1.6px 3.4px,transparent 3.6px),radial-gradient(circle at 7px calc(100% - 7px),var(--ms0) 0 1.5px,var(--ms3) 1.6px 3.4px,transparent 3.6px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),var(--ms0) 0 1.5px,var(--ms3) 1.6px 3.4px,transparent 3.6px),linear-gradient(#2b2a2ef2,#1b1b1ef2);box-shadow:0 0 0 1px var(--ms4),inset 0 0 0 1px var(--ms4),inset 0 0 0 2px #e3b85c44,0 4px 14px #000a}

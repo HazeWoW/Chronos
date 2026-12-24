@@ -13,7 +13,7 @@ const STANDARD = {
   sterne: true       // neue Teile nach der Pause funkeln lassen
 };
 /* ===== ENDE HIER ANPASSEN ===== */
-const VERSION = "1.2";
+const VERSION = "1.2.1";
 const PH = ["Gerüst","Mechanik","Rohre","Einrichtung","Verkleidung","Zierrat","Lichter"];
 const ETAGEN = [
   {n:"Kesselhaus", z:"Untergeschoss 3", b:"Hier entsteht der Dampf. Die Maschine treibt später den ganzen Turm an."},

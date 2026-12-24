@@ -2,9 +2,11 @@
 const cv=document.getElementById("welt"),cx=cv.getContext("2d",{alpha:false});
 let DPR=1,VW=1,VH=1;const cam={x:-60,y:380,s:.3,vx:0,vy:0,ziel:null};
 let VOR=false,LAUF=false,zeit=0,nacht=0,neuTeile=[],markiert=null,rundgang=false,lichter=[],dynT=[],wiederZeit=0;
-const KX=-660, GR=0;
+const LS=15,KX=-660, GR=0;
 const schirmX=x=>(x-cam.x)*cam.s+VW/2, schirmY=y=>(y-cam.y)*cam.s+VH/2, weltX=x=>(x-VW/2)/cam.s+cam.x, weltY=y=>(y-VH/2)/cam.s+cam.y;
-function groesse(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+"px";cv.style.height=VH+"px";}
+/* Als Home-Bildschirm-App meldet iOS manchmal die Höhe ohne Statusleiste, dann bliebe unten ein Streifen frei */
+function bildhoehe(){const app=navigator.standalone||matchMedia("(display-mode: standalone)").matches,h=innerHeight,s=screen.height;return app&&innerWidth<h&&s>h&&s-h<130?s:h;}
+function groesse(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=bildhoehe();document.documentElement.style.setProperty("--hoehe",VH+"px");cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+"px";cv.style.height=VH+"px";}
 /* --- Stand übernehmen --- */
 function lauf(){for(const f of PLAN)for(const p of f[1])if(p.t==="gear")p.lauf=false;
  let e=PLAN[0][1].filter(p=>p.start);LAUF=e.every(p=>p.da);
@@ -50,8 +52,12 @@ function boden(){const x0=weltX(0),x1=weltX(VW),y1=weltY(VH);if(y1<0)return;cons
  // Baugrube und Förderschacht
  box(cx,-552,-2,1148,784,"#120e0c");for(const x of[-552,590]){for(let y=0;y<780;y+=26)box(cx,x-4,y,12,24,"#5e4027","#22140a",.8);}box(cx,-556,776,1156,10,"#5a5148","#1b1713");
  box(cx,KX-28,-2,56,784,"#0f0c0a");for(const q of[-32,26])for(let y=0;y<780;y+=30)box(cx,KX+q,y,6,28,"#6b4a2c","#22140a",.8);for(let y=40;y<780;y+=65)li(cx,KX-28,y,KX+28,y,"#4a331f",3);
+ // Steigleitern, Bohle über dem Schacht, Bretter zum Turm
+ for(const s of VOR||S.q[NF][0]>0?[1,-1]:[1])schachtleiter(KX+s*LS);box(cx,KX-36,-4,72,4,"#7a5230","#1a100a");
+ for(let f=1;f<3;f++)if(VOR||S.q[f][0]>0)box(cx,-556,BASE(f)-14,58,4,"#7a5230","#1a100a");
  for(let f=0;f<3;f++){const b=BASE(f);box(cx,KX+28,b-84,84,70,"#120e0c");box(cx,KX+26,b-90,88,7,"#6b4a2c","#22140a");box(cx,KX+26,b-14,88,6,"#6b4a2c","#22140a");for(const q of[34,96])box(cx,KX+q,b-84,5,70,"#5e4027","#22140a",.7);}
 }
+function schachtleiter(x){const o=Math.max(-26,weltY(-20)),u=Math.min(780,weltY(VH+20));if(u<=o||x<weltX(-20)||x>weltX(VW+20))return;for(const q of[-10,7])box(cx,x+q,o,3,u-o,ML.bronze[1],ML.bronze[4],.4);cx.fillStyle=hz[0];for(let y=Math.ceil((o+26)/9)*9-26;y<u;y+=9)cx.fillRect(x-8,y,16,2);}
 function blaupause(){if(!S.cfg.blaupause||VOR)return;cx.save();const F="rgba(150,205,215,";cx.lineWidth=Math.max(1.2,1/cam.s*.8);cx.strokeStyle=F+".3)";
  for(let f=0;f<UHR;f++){if(S.q[f][0]>=PLAN[f][0].length)continue;const b=BASE(f);cx.strokeRect(-500,b-260,1000,260);cx.beginPath();for(const x of[-400,-75,75,400]){cx.moveTo(x,b);cx.lineTo(x,b-260);}cx.moveTo(-500,b-190);cx.lineTo(500,b-190);cx.stroke();cx.setLineDash([6,6]);for(let i=0;i<6;i++)for(const s of[-1,1]){cx.beginPath();cx.arc(s*(100+i*66),b-226,28,0,TAU);cx.stroke();}cx.beginPath();cx.arc(0,b-226,52,0,TAU);cx.stroke();cx.setLineDash([]);}
  for(let f=NF;f<NT;f++){if(!offenEt(f)||steht(f))continue;const w=istStollen(f)?600:[290,240,400][f-NF-NS],x=istStollen(f)?-1290:500;cx.strokeRect(x,BASE(f)-(istStollen(f)?120:260),w,istStollen(f)?120:260);}
@@ -71,13 +77,16 @@ function figur(c,x,y,p,pose,t,ri){const r=rng(p.id*31+7),mant=["#6e2f28","#2f4a4
  if(hut==="brille"||hut==="zopf"){box(c,-6,-51.5,12,2,"#3a2413");kreis(c,1.2,-50.5,2.2,"#8fd6c4",ms[1],1.1);kreis(c,5.2,-50.5,2.2,"#8fd6c4",ms[1],1.1);}
  c.restore();c.lineCap="butt";}
 const hoehe=f=>f<0?0:BASE(f)-14;
+/* Trägt der Boden dort schon? */
+const traegt=f=>f<0||VOR||(f<NF?f===0||komplett(f-1,0):S.q[f][0]>0);
 function wandern(dt){const da=[-1];for(let f=0;f<NT;f++)if(!istStollen(f)&&(VOR||komplett(f,0)))da.push(f);const besch=new Set(),soll=new Map();for(const j of S.jobs){const a=(j.d-j.tr)*.28-j.t-VS;j.c.forEach((i,k)=>{if(a>0)soll.set(i,[-930-k*24,a/(S.cfg.tempo/100),1]);else besch.add(i);});}S.forsch.filter(tueftelt).forEach((e,i)=>soll.set(e.p,[672+i*82,1e9,i?-1:1]));
  for(const p of S.leute){let r=LR.get(p.id);if(!r){r={x:700+(p.id*53)%330,y:0,f:-1,z:null,w:Math.random()*4,ri:1,pose:"steh"};LR.set(p.id,r);}r.frei=!besch.has(p.id);if(!r.frei)continue;let v=dt*46;
+  if(!traegt(r.f)||r.z&&!traegt(r.z.f)){r.f=-1;r.y=0;r.x=640+Math.random()*400;r.z=null;r.hoch=false;r.w=1+Math.random()*5;}
   const hy=hoehe(r.f);if(r.hoch&&r.f===UHR&&r.lv<hy-40&&r.y<hy-1){const lv=r.lv;if(Math.abs(r.x+408)>v*1.6){if(r.y<lv-v*1.8){r.y+=v*1.8;r.pose="kletter";continue;}r.y=lv;r.ri=r.x<-408?1:-1;r.x+=r.ri*v*1.6;r.pose="geh";continue;}r.x=-408;}
   if(r.hoch&&r.y!=null){if(Math.abs(r.y-hy)>v*1.8){r.y+=Math.sign(hy-r.y)*v*1.8;r.pose="kletter";continue;}r.y=hy;r.hoch=false;}
-  const so=soll.get(p.id);if(so){if(r.f<0&&Math.abs(r.x-so[0])<1){r.z=null;r.pose="bau";r.ri=so[2];r.w=2;continue;}r.z={f:-1,x:so[0]};const lx=(komplett(3,0)||VOR)&&!istStollen(r.f)?-448:KX,weg=r.f<0?Math.abs(r.x-so[0]):Math.abs(r.x-lx)+Math.abs(r.y)+Math.abs(lx-so[0]);v=dt*Math.max(60,Math.min(420,weg/Math.max(.3,so[1]-.5)));}
+  const so=soll.get(p.id);if(so){if(r.f<0&&Math.abs(r.x-so[0])<1){r.z=null;r.pose="bau";r.ri=so[2];r.w=2;continue;}r.z={f:-1,x:so[0]};const lx=(komplett(3,0)||VOR)&&!istStollen(r.f)?-448:istStollen(r.f)?KX-LS:KX+LS,weg=r.f<0?Math.abs(r.x-so[0]):Math.abs(r.x-lx)+Math.abs(r.y)+Math.abs(lx-so[0]);v=dt*Math.max(60,Math.min(420,weg/Math.max(.3,so[1]-.5)));}
   if(!r.z){r.pose="steh";r.w-=dt;if(r.w<=0){const frz=da.filter(f=>f>12&&f<UHR);const f=Math.random()<.4?r.f:frz.length&&Math.random()<.4?frz[Math.floor(Math.random()*frz.length)]:da[Math.floor(Math.random()*da.length)];r.z={f,x:f<0?620+Math.random()*420:istAnbau(f)?530+Math.random()*180:(Math.random()<.5?-1:1)*(95+Math.random()*285)};}continue;}
-  if(istStollen(r.f)&&r.z.f>=0)r.z={f:-1,x:640+Math.random()*300};const z=r.z;const lx=istStollen(r.f)||(r.f<0||z.f<0)&&!komplett(3,0)&&!VOR?KX:-448;const zx=r.f===z.f?z.x:lx;
+  if(istStollen(r.f)&&r.z.f>=0)r.z={f:-1,x:640+Math.random()*300};const z=r.z;const lx=istStollen(r.f)?KX-LS:(r.f<0||z.f<0)&&!komplett(3,0)&&!VOR?KX+LS:-448;const zx=r.f===z.f?z.x:lx;
   if(Math.abs(r.x-zx)>v){r.ri=zx>r.x?1:-1;r.x+=r.ri*v;r.pose="geh";}
   else if(r.f!==z.f){r.x=lx;const zy=hoehe(z.f);r.pose="kletter";if(Math.abs(r.y-zy)>v)r.y+=Math.sign(zy-r.y)*v;else{r.y=zy;r.f=z.f;}}
   else{r.x=z.x;r.z=null;r.w=3+Math.random()*12;}}}
